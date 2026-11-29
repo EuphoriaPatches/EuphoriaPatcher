@@ -79,6 +79,8 @@ public final class DefineHelper {
 
     private static void addCommonDefines(Target target, DefineEmitter emitter) {
         try {
+            ModChecker.forgetPresenceIfModsCanChange();
+
             EuphoriaPatcher instance = EuphoriaPatcher.getInstance();
             ShaderDetector shaderDetector = instance.getShaderDetector();
 

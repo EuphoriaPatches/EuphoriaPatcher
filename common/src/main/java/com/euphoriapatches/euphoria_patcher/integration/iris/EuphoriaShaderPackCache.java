@@ -7,6 +7,7 @@ import com.euphoriapatches.euphoria_patcher.util.ReflectionUtils;
 import com.euphoriapatches.euphoria_patcher.util.mod.ModChecker;
 import com.euphoriapatches.euphoria_patcher.util.mod.ModLoaderSpecifics;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -48,6 +49,7 @@ public final class EuphoriaShaderPackCache {
     private static boolean capturedIsZip;
     private static Class<?> capturedPackClass;
     private static int generation = 0;
+    private static WeakReference<Object> expectedPack = new WeakReference<>(null);
 
     private static final Map<String, Object> packsByDimension =
             new LinkedHashMap<String, Object>(8, 0.75f, true) {
@@ -88,6 +90,7 @@ public final class EuphoriaShaderPackCache {
             capturedChangedConfigs = copyMap(changedConfigs);
             capturedIsZip = isZip;
             capturedPackClass = builtPack.getClass();
+            expectedPack = new WeakReference<>(builtPack);
             if (isEuphoria && dimension != null) {
                 cachePut(dimension, builtPack);
             }
@@ -126,6 +129,12 @@ public final class EuphoriaShaderPackCache {
             }
 
             if (!initialised) {
+                return SwapResult.FALLBACK;
+            }
+
+            // A pack built while Hotwire had us off must not be replaced by an outdated cached one
+            if (ModLoaderSpecifics.canModsChangeAtRuntimeStatic() && currentPack != expectedPack.get()) {
+                debugLog("Iris uses a pack we did not see being built, the cache is outdated");
                 return SwapResult.FALLBACK;
             }
 
@@ -241,7 +250,11 @@ public final class EuphoriaShaderPackCache {
     }
 
     private static boolean setCurrentPack(Object pack) {
-        return ReflectionUtils.setFieldValue(irisMainClass(), "currentPack", pack);
+        boolean set = ReflectionUtils.setFieldValue(irisMainClass(), "currentPack", pack);
+        if (set) {
+            expectedPack = new WeakReference<>(pack);
+        }
+        return set;
     }
 
     private static Object standardEnvironmentDefines() {

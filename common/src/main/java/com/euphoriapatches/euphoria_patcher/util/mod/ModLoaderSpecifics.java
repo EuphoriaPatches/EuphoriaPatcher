@@ -110,6 +110,21 @@ public abstract class ModLoaderSpecifics {
      */
     public abstract boolean isCurrentBiomeModded();
 
+    // Optional overrides
+
+    // True with mod switchers like Hotwire
+    public boolean canModsChangeAtRuntime() {
+        return false;
+    }
+
+    public boolean isClassFromSwitchedOffMod(String className) {
+        return false;
+    }
+
+    public Path getModsFolder() {
+        return gameDirectory().resolve("mods");
+    }
+
     // Convenience static methods that delegate to the instance
 
     /**
@@ -126,6 +141,18 @@ public abstract class ModLoaderSpecifics {
      */
     public static boolean isInstance(String name) {
         return getInstance().getInstanceName().equals(name);
+    }
+
+    public static boolean canModsChangeAtRuntimeStatic() {
+        return getInstance().canModsChangeAtRuntime();
+    }
+
+    public static boolean isClassFromSwitchedOffModStatic(String className) {
+        return getInstance().isClassFromSwitchedOffMod(className);
+    }
+
+    public static Path modsFolder() {
+        return getInstance().getModsFolder();
     }
 
     /**

@@ -1,7 +1,6 @@
 package com.euphoriapatches.euphoria_patcher.forge.mixin;
 
 import com.euphoriapatches.euphoria_patcher.integration.iris.IrisColortexAdder;
-import com.google.common.collect.ImmutableSet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,10 +23,7 @@ public class IrisLegacyPackRenderTargetDirectivesMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void euphoriaPatcher$appendTargets(CallbackInfo ci) {
-        ImmutableSet.Builder<Integer> builder = ImmutableSet.builder();
-        builder.addAll(BASELINE_SUPPORTED_RENDER_TARGETS);
-        IrisColortexAdder.appendAdditionalRenderTargets(builder);
-        BASELINE_SUPPORTED_RENDER_TARGETS = builder.build();
+        BASELINE_SUPPORTED_RENDER_TARGETS = IrisColortexAdder.withAdditionalRenderTargets(BASELINE_SUPPORTED_RENDER_TARGETS);
     }
 }
 

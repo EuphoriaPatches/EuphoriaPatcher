@@ -97,12 +97,18 @@ public class ModChecker {
 	public static boolean isModPresent(ModNames modName) {
 		Boolean cached = modNameCache.get(modName);
 		if (cached != null) {
-			debugLog("Cached mod found for " + modName + ": " + cached);
 			return cached;
 		}
 		boolean present = modName.isPresent();
 		modNameCache.put(modName, present);
+		debugLog(modName + " present: " + present);
 		return present;
+	}
+
+	public static void forgetPresenceIfModsCanChange() {
+		if (ModLoaderSpecifics.canModsChangeAtRuntimeStatic()) {
+			modNameCache.clear();
+		}
 	}
 
 	public static String[] getClassNames(ModNames modName) {
@@ -111,7 +117,7 @@ public class ModChecker {
 
 	private static boolean hasAnyClass(String... classNames) {
 		for (String className : classNames) {
-			if (ReflectionUtils.checkClassExists(className)) {
+			if (ReflectionUtils.checkClassExists(className) && !ModLoaderSpecifics.isClassFromSwitchedOffModStatic(className)) {
 				return true;
 			}
 		}

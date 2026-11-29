@@ -21,6 +21,10 @@ public class ModFolderVersionChecker {
 
     public static boolean existsNewerModInFolder() {
         debugLog("Checking for newer mod versions in folder");
+        if (ModsDirectory.isRunningOutsideModsFolder()) {
+            debugLog("Not running from the mods folder, not touching any files");
+            return false;
+        }
         String currentVersion = EuphoriaPatcher.PATCH_VERSION.substring(1); // Remove leading underscore
         debugLog("Current version: " + currentVersion);
         File folder = ModsDirectory.get().toFile();

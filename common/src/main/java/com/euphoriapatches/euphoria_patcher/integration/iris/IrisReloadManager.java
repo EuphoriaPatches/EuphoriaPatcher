@@ -2,7 +2,9 @@ package com.euphoriapatches.euphoria_patcher.integration.iris;
 
 import com.euphoriapatches.euphoria_patcher.EuphoriaPatcher;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
+import com.euphoriapatches.euphoria_patcher.util.ReflectionUtils;
 import com.euphoriapatches.euphoria_patcher.util.mod.ModChecker;
+import com.euphoriapatches.euphoria_patcher.util.mod.ModLoaderSpecifics;
 
 /**
  * Centralizes all functionality related to Iris shader reloading
@@ -35,6 +37,18 @@ public class IrisReloadManager {
     public static void findAndScheduleReload() {
         Class<?> irisClass = ModChecker.findIrisClass();
         if (irisClass != null) {
+            scheduleReload(irisClass);
+        }
+    }
+
+    // A pack loaded before we started lacks our defines and uniforms. Only happens with Hotwire
+    public static void reloadIfAddedToRunningGame() {
+        if (!ModLoaderSpecifics.canModsChangeAtRuntimeStatic()) {
+            return;
+        }
+        Class<?> irisClass = ModChecker.findIrisClass();
+        if (irisClass != null && ReflectionUtils.getFieldValue(irisClass, "currentPack") != null) {
+            debugLog("A shader pack is loaded already, the mod was added to the running game");
             scheduleReload(irisClass);
         }
     }

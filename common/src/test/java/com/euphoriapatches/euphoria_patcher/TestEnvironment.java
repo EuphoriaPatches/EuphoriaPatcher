@@ -20,6 +20,7 @@ import java.nio.file.Path;
 public final class TestEnvironment {
     private static Path configDirectory;
     private static volatile Path redirectedShaderpacks;
+    private static volatile boolean modsCanChange;
 
     private TestEnvironment() {
     }
@@ -31,6 +32,11 @@ public final class TestEnvironment {
 
     public static void clearShaderpacksRedirect() {
         redirectedShaderpacks = null;
+    }
+
+    /** Pretends that a mod switcher like Hotwire is installed. */
+    public static void setModsCanChange(boolean canChange) {
+        modsCanChange = canChange;
     }
 
     public static synchronized void init() {
@@ -76,6 +82,11 @@ public final class TestEnvironment {
         @Override
         public Path getConfigDirectory() {
             return configDir;
+        }
+
+        @Override
+        public boolean canModsChangeAtRuntime() {
+            return modsCanChange;
         }
 
         @Override

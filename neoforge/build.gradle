@@ -88,10 +88,6 @@ dependencies {
     shade 'com.google.code.gson:gson:2.8.9'
     shade 'commons-io:commons-io:2.11.0'
     shade 'commons-codec:commons-codec:1.15'
-    shade('com.google.guava:guava:32.1.2-jre') {
-		// Keep Guava shaded, but do not pull transitive annotation/helper jars.
-		transitive = false
-	}
 }
 
 // Disable the default jar task
@@ -118,7 +114,7 @@ shadowJar {
     // Relocate ALL the problematic libraries to avoid conflicts
     relocate 'org.apache.commons', 'com.euphoriapatches.shadow.org.apache.commons'
     relocate 'com.euphoriapatches.shaderpatcher', 'com.euphoriapatches.shadow.com.euphoriapatches.shaderpatcher'
-    relocate 'com.google', 'com.euphoriapatches.shadow.com.google'
+    relocate 'com.google.gson', 'com.euphoriapatches.shadow.com.google.gson'
 
     // Include license file if exists
     from("LICENSE") {

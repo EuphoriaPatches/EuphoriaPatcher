@@ -7,12 +7,14 @@ import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import com.euphoriapatches.euphoria_patcher.util.mod.ModLoaderSpecifics;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Objects;
 
 public class FabricModLoaderSpecifics extends ModLoaderSpecifics {
@@ -67,6 +69,37 @@ public class FabricModLoaderSpecifics extends ModLoaderSpecifics {
             // Any error, assume not a server
         }
         return false;
+    }
+
+    @Override
+    public Path getModsFolder() {
+        String customFolder = System.getProperty("fabric.modsFolder");
+        return customFolder != null ? Paths.get(customFolder) : super.getModsFolder();
+    }
+
+    @Override
+    public boolean canModsChangeAtRuntime() {
+        return FabricLoader.getInstance().isModLoaded("hotwire");
+    }
+
+    // Hotwire keeps a switched off mod on the class path and only removes it from Fabric's mod list
+    @Override
+    public boolean isClassFromSwitchedOffMod(String className) {
+        if (!canModsChangeAtRuntime()) {
+            return false;
+        }
+        String classFile = className.replace('.', '/') + ".class";
+        for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            try {
+                if (mod.findPath(classFile).isPresent()) {
+                    return false;
+                }
+            } catch (RuntimeException e) {
+                EuphoriaLogger.debugLog("[FabricModLoaderSpecifics] Could not look into " + mod.getMetadata().getId() + ": " + e);
+            }
+        }
+        EuphoriaLogger.debugLog("[FabricModLoaderSpecifics] " + className + " belongs to no mod that is on");
+        return true;
     }
 
     @Override

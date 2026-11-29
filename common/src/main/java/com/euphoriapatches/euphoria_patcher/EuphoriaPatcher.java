@@ -7,6 +7,7 @@ import com.euphoriapatches.euphoria_patcher.features.properties.PropertiesWatche
 import com.euphoriapatches.euphoria_patcher.features.shader_settings.UpdateShaderConfig;
 import com.euphoriapatches.euphoria_patcher.features.shader_settings.UpdateShaderLoaderConfig;
 import com.euphoriapatches.euphoria_patcher.integration.ShaderLoader;
+import com.euphoriapatches.euphoria_patcher.integration.iris.IrisReloadManager;
 import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.io.JsonUtilReader;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
@@ -81,6 +82,7 @@ public class EuphoriaPatcher {
         // Initialize services
         initializeServices();
         new ShaderpacksWatcherUtils();
+        IrisReloadManager.reloadIfAddedToRunningGame();
 
         UpdateShaderConfig.markAllEPSettingsFiles();
 

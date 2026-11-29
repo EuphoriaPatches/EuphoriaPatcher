@@ -51,10 +51,6 @@ dependencies {
 	shade project(':common')
 	shade "com.euphoriapatches:shaderpatcher:${shaderpatcher_version}"
 	shade 'com.google.code.gson:gson:2.8.9'
-	shade('com.google.guava:guava:32.1.2-jre') {
-		// Keep Guava shaded, but do not pull transitive annotation/helper jars.
-		transitive = false
-	}
 
 	// Apache Commons dependencies - these need to be shadowed
 	shade 'commons-io:commons-io:2.11.0'
@@ -75,7 +71,7 @@ shadowJar {
 	// Relocate the problematic libraries to avoid conflicts
 	relocate 'org.apache.commons', 'com.euphoriapatches.shadow.org.apache.commons'
 	relocate 'com.euphoriapatches.shaderpatcher', 'com.euphoriapatches.shadow.com.euphoriapatches.shaderpatcher'
-	relocate 'com.google', 'com.euphoriapatches.shadow.com.google'
+	relocate 'com.google.gson', 'com.euphoriapatches.shadow.com.google.gson'
 
 	// Include license file
 	from("../LICENSE") {

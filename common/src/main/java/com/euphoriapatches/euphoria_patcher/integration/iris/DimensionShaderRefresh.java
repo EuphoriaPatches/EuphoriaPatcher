@@ -26,7 +26,6 @@ public final class DimensionShaderRefresh {
     private static volatile long fastPathHeartbeat = 0L;
     private static volatile String pendingSetLevelDim = null;
     private static volatile boolean fallbackScheduled = false;
-    private static volatile Boolean immersivePortalsPresent = null;
 
     private static void debugLog(String message) {
         EuphoriaLogger.debugLog("[DimensionShaderRefresh] " + message);
@@ -36,15 +35,7 @@ public final class DimensionShaderRefresh {
      * Disable with immersive portals as it reloads shaders every frame otherwise
      */
     private static boolean disabled() {
-        Boolean cached = immersivePortalsPresent;
-        if (cached == null) {
-            cached = ModChecker.isModPresent(ModChecker.ModNames.IMMERSIVE_PORTALS);
-            immersivePortalsPresent = cached;
-            if (cached) {
-                debugLog("Immersive Portals detected - dimension define refresh disabled");
-            }
-        }
-        return cached;
+        return ModChecker.isModPresent(ModChecker.ModNames.IMMERSIVE_PORTALS);
     }
 
     // Fast path

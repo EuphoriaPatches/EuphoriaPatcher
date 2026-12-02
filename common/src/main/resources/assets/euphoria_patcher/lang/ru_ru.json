@@ -5,8 +5,8 @@
   "euphoria_patcher.tooltip.update": "Обновить Euphoria Patches!",
   "euphoria_patcher.tooltip.remove": "Убрать кнопку поддержки?",
   "euphoria_patcher.tooltip.remove.hint": "(SHIFT + клик, чтобы убрать)",
-  "fml.menu.mods.info.description.euphoria_patcher": "Модификация, применяющая аддон Euphoria Patches к Complementary Shaders.\nВключите и изменяйте настройки Euphoria Patches в меню настроек шейдерпака.\nСообщайте об ошибках в Discord!",
-  "modmenu.descriptionTranslation.euphoria_patcher": "Модификация, применяющая аддон Euphoria Patches к Complementary Shaders.\nВключите и изменяйте настройки Euphoria Patches в меню настроек шейдерпака.\nСообщайте об ошибках в Discord!",
+  "fml.menu.mods.info.description.euphoria_patcher": "Модификация, применяющая дополнение Euphoria Patches к Complementary Shaders.\nВключите и изменяйте настройки Euphoria Patches в меню настроек набора шейдеров.\nСообщайте об ошибках в Discord!",
+  "modmenu.descriptionTranslation.euphoria_patcher": "Модификация, применяющая дополнение Euphoria Patches к Complementary Shaders.\nВключите и изменяйте настройки Euphoria Patches в меню настроек набора шейдеров.\nСообщайте об ошибках в Discord!",
   "euphoria_patcher.donation.line1": "Привет!",
   "euphoria_patcher.donation.line2": "Рад, что вам нравится %s!",
   "euphoria_patcher.donation.line3": "Добавление новых настроек, эффектов и возможностей требует %s работы.",
@@ -15,5 +15,9 @@
   "euphoria_patcher.donation.line2.highlight": "Euphoria Patches",
   "euphoria_patcher.donation.line3.highlight": "бесчисленных часов",
   "euphoria_patcher.donation.line4.highlight": "поддержке проекта",
-  "euphoria_patcher.donation.button": "Поддержать проект"
+  "euphoria_patcher.donation.button": "Поддержать проект",
+  "euphoria_patcher.shader_error.failed": "Не удалось скомпилировать набор шейдеров! Пожалуйста, сообщите об ошибке разработчику шейдера. %s",
+  "euphoria_patcher.shader_error.copy": "Скопировать информацию",
+  "euphoria_patcher.shader_error.report": "Сообщите об этом разработчику шейдера здесь: %s",
+  "euphoria_patcher.shader_error.report.link": "Сообщить в Discord"
 }

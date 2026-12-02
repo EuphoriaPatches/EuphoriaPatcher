@@ -102,7 +102,7 @@ public final class NativeImageEmbedHelper {
             }
 
             Method getter = ReflectionUtils.tryDeclaredMethods(clazz, new Class<?>[]{int.class, int.class}, getterNames);
-            Method setter = ReflectionUtils.tryMethods(clazz, new Class<?>[]{int.class, int.class, int.class}, setterNames);
+            Method setter = ReflectionUtils.tryDeclaredMethods(clazz, new Class<?>[]{int.class, int.class, int.class}, setterNames);
             Method getWidth = ReflectionUtils.tryMethods(clazz, widthNames);
             Method getHeight = ReflectionUtils.tryMethods(clazz, heightNames);
 

@@ -9,8 +9,8 @@ import com.euphoriapatches.shaderpatcher.PatchSpec;
 public class PatchInfo {
     public static final String BRAND_NAME = "Complementary";
     public static final String PATCH_NAME = "EuphoriaPatches";
-    public static final String VERSION = "_r5.10";
-    public static final String PATCH_VERSION = "_1.11.2";
+    public static final String VERSION = "_r5.10.1";
+    public static final String PATCH_VERSION = "_1.11.3";
 
     public static final PatchSpec SPEC = PatchSpec.builder()
             .patchName(PATCH_NAME).patchVersion(PATCH_VERSION)

@@ -87,7 +87,8 @@ public final class EuphoriaShaderPackCache {
             packsByDimension.clear();
             currentPackIsEuphoria = isEuphoria;
             capturedRoot = root;
-            capturedChangedConfigs = copyMap(changedConfigs);
+            Map<String, String> builtValues = optionValuesOf(builtPack);
+            capturedChangedConfigs = builtValues != null ? builtValues : copyMap(changedConfigs);
             capturedIsZip = isZip;
             capturedPackClass = builtPack.getClass();
             expectedPack = new WeakReference<>(builtPack);
@@ -138,6 +139,14 @@ public final class EuphoriaShaderPackCache {
                 return SwapResult.FALLBACK;
             }
 
+            // Realtime settings only change the current pack, so the others are outdated then
+            Map<String, String> values = optionValuesOf(currentPack);
+            if (values != null && !values.equals(capturedChangedConfigs)) {
+                capturedChangedConfigs = values;
+                packsByDimension.values().removeIf(pack -> pack != currentPack);
+                debugLog("Option values changed since the pack was built, dropped the other cached packs");
+            }
+
             Object cached = cacheGet(dimension);
             if (cached != null) {
                 if (cached == currentPack) {
@@ -183,6 +192,22 @@ public final class EuphoriaShaderPackCache {
             return;
         }
         packsByDimension.put(dimension, pack);
+    }
+
+    // The changed options in the format the ShaderPack constructor takes, null if Iris could not be read
+    @SuppressWarnings("unchecked")
+    private static Map<String, String> optionValuesOf(Object pack) {
+        Object options = ReflectionUtils.invokeMethod(pack, "getShaderPackOptions");
+        Object values = ReflectionUtils.invokeMethod(options, "getOptionValues");
+        Map<String, String> strings = (Map<String, String>) ReflectionUtils.invokeMethod(values, "getStringValues");
+        Map<String, Boolean> booleans = (Map<String, Boolean>) ReflectionUtils.invokeMethod(values, "getBooleanValues");
+        if (strings == null || booleans == null) {
+            return null;
+        }
+
+        Map<String, String> result = new HashMap<>(strings);
+        booleans.forEach((name, value) -> result.put(name, value.toString()));
+        return result;
     }
 
     private static Object buildPack() {

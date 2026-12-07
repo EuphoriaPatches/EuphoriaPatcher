@@ -5,34 +5,42 @@ package com.euphoriapatches.euphoria_patcher.integration.shadertransform;
  */
 public enum TransformTarget {
     ENTITY_SOLID(VanillaNames.NEW_ENTITY_FORMAT, VanillaNames.pipeline("ENTITY_SOLID", "field_56901"),
+            VanillaNames.factory("entity", "SOLID"),
             "getRendertypeEntitySolidShader", "m_172661_", "method_34502"),
 
     ENTITY_CUTOUT(VanillaNames.NEW_ENTITY_FORMAT, VanillaNames.pipeline("ENTITY_CUTOUT", "field_56903"),
+            VanillaNames.factory("entity", "CUTOUT"),
             "getRendertypeEntityCutoutShader", "m_172664_", "method_34503"),
 
     ENTITY_TRANSLUCENT(VanillaNames.NEW_ENTITY_FORMAT, VanillaNames.pipeline("ENTITY_TRANSLUCENT", "field_56906"),
+            VanillaNames.factory("entity", "TRANSLUCENT"),
             "getRendertypeEntityTranslucentShader", "m_172679_", "method_34508"),
 
     ENTITY_EMISSIVE(VanillaNames.NEW_ENTITY_FORMAT, VanillaNames.pipeline("ENTITY_TRANSLUCENT_EMISSIVE", "field_56907"),
+            VanillaNames.factory("entity", "TRANSLUCENT_EMISSIVE"),
             "getRendertypeEntityTranslucentEmissiveShader", "m_234223_", "method_42595"),
 
     EYES(VanillaNames.NEW_ENTITY_FORMAT, VanillaNames.pipeline("EYES", "field_56912"),
+            VanillaNames.factory("entity", "EYES"),
             "getRendertypeEyesShader", "m_172700_", "method_34515"),
 
     LIGHTNING(VanillaNames.POSITION_COLOR_FORMAT, VanillaNames.pipeline("LIGHTNING", "field_56825"),
+            VanillaNames.factory("additiveVisualEffect", "QUADS"),
             "getRendertypeLightningShader", "m_172753_", "method_34531"),
 
-    SKY_TEXTURED(VanillaNames.NONE, VanillaNames.pipeline("CELESTIAL", "field_56878")),
+    SKY_TEXTURED(VanillaNames.NONE, VanillaNames.pipeline("CELESTIAL", "field_56878"), VanillaNames.factory("sky", "CELESTIAL")),
 
-    SKY_COLOR(VanillaNames.NONE, VanillaNames.pipeline("SUNRISE_SUNSET", "field_56876"));
+    SKY_COLOR(VanillaNames.NONE, VanillaNames.pipeline("SUNRISE_SUNSET", "field_56876"), VanillaNames.factory("sky", "SUNRISE_SUNSET"));
 
     private final String[] expectedFormatFields;
     private final String[] modernPipelineFields;
     private final String[] legacyGetterNames;
+    private final Factory factory;
 
-    TransformTarget(String[] expectedFormatFields, String[] modernPipelineFields, String... legacyGetterNames) {
+    TransformTarget(String[] expectedFormatFields, String[] modernPipelineFields, Factory factory, String... legacyGetterNames) {
         this.expectedFormatFields = expectedFormatFields;
         this.modernPipelineFields = modernPipelineFields;
+        this.factory = factory;
         this.legacyGetterNames = legacyGetterNames;
     }
 
@@ -46,9 +54,25 @@ public enum TransformTarget {
         return modernPipelineFields;
     }
 
+    /** Replaces {@link #modernPipelineFields()} on 26.4+. */
+    public Factory factory() {
+        return factory;
+    }
+
     /** Candidate names of the {@code GameRenderer} getter that Iris overrides on 1.18.2 to 1.21.1 (Mojmap, SRG, intermediary). */
     public String[] legacyGetterNames() {
         return legacyGetterNames;
+    }
+
+    /** The {@code RenderPipelines} method which builds a pipeline, and the variant it takes. */
+    public static final class Factory {
+        public final String method;
+        public final String variant;
+
+        private Factory(String method, String variant) {
+            this.method = method;
+            this.variant = variant;
+        }
     }
 
     private static final class VanillaNames {
@@ -61,6 +85,10 @@ public enum TransformTarget {
 
         static String[] pipeline(String mojmapName, String intermediaryName) {
             return new String[]{mojmapName, intermediaryName};
+        }
+
+        static Factory factory(String method, String variant) {
+            return new Factory(method, variant);
         }
     }
 }

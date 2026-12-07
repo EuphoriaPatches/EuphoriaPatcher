@@ -91,8 +91,15 @@ public class IrisHeaderEntryMixin {
         euphoriaPatcher$recolorEPButtonWhileShift();
     }
 
-    @Inject(method = {"renderContent(Lnet/minecraft/client/gui/GuiGraphics;IIZF)V", "extractContent"}, at = @At("TAIL"), remap = false, require = 0)
+    @Inject(method = {"renderContent(Lnet/minecraft/client/gui/GuiGraphics;IIZF)V", "extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIZF)V"}, at = @At("TAIL"), remap = false, require = 0)
     private void onRenderContent5Params(@Coerce Object guiGraphics, int mouseX, int mouseY, boolean hovered, float tickDelta, CallbackInfo ci) {
+        euphoriaPatcher$renderTooltipImpl(guiGraphics);
+        euphoriaPatcher$recolorEPButtonWhileShift();
+    }
+
+    // 26.4+
+    @Inject(method = "extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Z)V", at = @At("TAIL"), remap = false, require = 0)
+    private void onRenderContentExtractor(@Coerce Object guiGraphics, boolean hovered, CallbackInfo ci) {
         euphoriaPatcher$renderTooltipImpl(guiGraphics);
         euphoriaPatcher$recolorEPButtonWhileShift();
     }

@@ -78,8 +78,19 @@ public class IrisHeaderEntryMixin {
         }
     }
 
-    @Inject(method = {"renderContent", "extractContent"}, at = @At("TAIL"), remap = false, require = 0)
+    @Inject(method = {"renderContent", "extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIZF)V"}, at = @At("TAIL"), remap = false, require = 0)
     private void onRenderContent(@Coerce Object guiGraphics, int mouseX, int mouseY, boolean bl, float tickDelta, CallbackInfo ci) {
+        euphoriaPatcher$onContentRendered(guiGraphics);
+    }
+
+    // 26.4+
+    @Inject(method = "extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Z)V", at = @At("TAIL"), remap = false, require = 0)
+    private void onRenderContentExtractor(@Coerce Object guiGraphics, boolean hovered, CallbackInfo ci) {
+        euphoriaPatcher$onContentRendered(guiGraphics);
+    }
+
+    @Unique
+    private void euphoriaPatcher$onContentRendered(Object guiGraphics) {
         try {
             Object utilityButtons = ReflectionUtils.getFieldValue(this, "utilityButtons");
             Object resetButton = ReflectionUtils.getFieldValue(this, "resetButton");

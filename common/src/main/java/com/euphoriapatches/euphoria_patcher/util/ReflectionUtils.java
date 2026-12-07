@@ -69,6 +69,18 @@ public class ReflectionUtils {
     }
 
     /**
+     * Method counterpart of {@link #findConstructor}, for public methods including inherited ones.
+     */
+    public static Method findMethod(Class<?> clazz, String name, int parameterCount) throws NoSuchMethodException {
+        for (Method method : clazz.getMethods()) {
+            if (method.getName().equals(name) && method.getParameterCount() == parameterCount) {
+                return method;
+            }
+        }
+        throw new NoSuchMethodException(clazz.getName() + "." + name + " with " + parameterCount + " parameters");
+    }
+
+    /**
      * Invokes a method by matching return and parameter types instead of name, bypassing deobfuscation differences.
      * Returns {@code null} and logs a debug message on invocation failure or signature mismatch.
      */

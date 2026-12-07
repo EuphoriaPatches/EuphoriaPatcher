@@ -93,13 +93,26 @@ public class SodiumMessagePopupMixin {
     private boolean euphoriaPatcher$renderHookLogged;
 
     @Dynamic
-    @Inject(method = {"method_25394", "extractRenderState"}, at = @At("TAIL"), require = 0)
+    @Inject(method = {"method_25394", "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"}, at = @At("TAIL"), require = 0)
     private void euphoriaPatcher$renderPrompt(@Coerce Object guiGraphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        euphoriaPatcher$logRenderHook(guiGraphics);
+        SodiumDonationPrompt.render(euphoriaPatcher$prompt, guiGraphics, mouseX, mouseY, delta);
+    }
+
+    // 26.4+
+    @Dynamic
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"), require = 0)
+    private void euphoriaPatcher$renderPromptExtractor(@Coerce Object guiGraphics, CallbackInfo ci) {
+        euphoriaPatcher$logRenderHook(guiGraphics);
+        SodiumDonationPrompt.render(euphoriaPatcher$prompt, guiGraphics);
+    }
+
+    @Unique
+    private void euphoriaPatcher$logRenderHook(Object guiGraphics) {
         if (!euphoriaPatcher$renderHookLogged) {
             euphoriaPatcher$renderHookLogged = true;
             euphoriaPatcher$debugLog("Render hook fired with " + (guiGraphics == null ? "null" : guiGraphics.getClass().getName()));
         }
-        SodiumDonationPrompt.render(euphoriaPatcher$prompt, guiGraphics, mouseX, mouseY, delta);
     }
 
     @Dynamic

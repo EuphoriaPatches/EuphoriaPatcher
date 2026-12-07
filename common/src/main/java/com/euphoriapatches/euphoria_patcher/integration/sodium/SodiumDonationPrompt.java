@@ -203,6 +203,19 @@ public final class SodiumDonationPrompt {
         }
     }
 
+    // 26.4+, where Sodium reads the mouse position and delta from the graphics
+    public static void render(Object handle, Object guiGraphics) {
+        if (!isShowing(handle) || guiGraphics == null) {
+            return;
+        }
+        try {
+            ReflectionUtils.invokeBySignature(((Handle) handle).prompt, void.class,
+                    new Class<?>[]{guiGraphics.getClass()}, guiGraphics);
+        } catch (Throwable t) {
+            debugLog("Donation prompt render failed: " + t);
+        }
+    }
+
     /**
      * Forwards input events to the prompt via signature-matching and consumes inputs while active.
      *

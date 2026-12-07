@@ -5,9 +5,8 @@ import com.euphoriapatches.euphoria_patcher.integration.DefineHelper;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import com.euphoriapatches.euphoria_patcher.util.ReflectionUtils;
 
-import java.lang.reflect.Field;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
@@ -27,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ModernShaderTransformBackend {
     private static final String IRIS_PIPELINES_CLASS = "net.irisshaders.iris.pipeline.IrisPipelines";
     private static final String[] RENDER_PIPELINES_CLASSES = {"net.minecraft.client.renderer.RenderPipelines", "net.minecraft.class_10799"};
+    private static final String PIPELINE_FACTORIES_CLASS = "net.minecraft.client.renderer.pipeline.RenderPipelines";
     private static final String[] GET_LOCATION = {"getLocation"};
     private static final String[] GET_VERTEX_LAYOUT = {"getVertexFormat", "getVertexFormatBindings"};
 
@@ -35,7 +35,6 @@ public final class ModernShaderTransformBackend {
 
     // Custom pipeline -> the vanilla pipeline to use or NONE.
     private static final Map<Object, Object> classified = Collections.synchronizedMap(new WeakHashMap<Object, Object>());
-    private static final Map<TransformTarget, Object> vanillaPipelines = new ConcurrentHashMap<TransformTarget, Object>();
     private static final Set<String> loggedLocations = ConcurrentHashMap.newKeySet();
 
     private static volatile Method irisGetPipeline;
@@ -104,25 +103,27 @@ public final class ModernShaderTransformBackend {
         return vanilla;
     }
 
-    private static Object vanillaPipeline(TransformTarget target) throws ReflectiveOperationException {
-        Object pipeline = vanillaPipelines.get(target);
-        if (pipeline == null) {
-            pipeline = NONE;
+    // The vanilla pipeline of a target, or null if this version doesn't have it under a name we know
+    private static Object vanillaPipeline(TransformTarget target) {
+        try {
             Class<?> renderPipelines = ReflectionUtils.firstClass(RENDER_PIPELINES_CLASSES);
-            if (renderPipelines != null) {
-                try {
-                    Field field = ReflectionUtils.tryFields(renderPipelines, target.modernPipelineFields());
-                    Object value = field.get(null);
-                    if (value != null) {
-                        pipeline = value;
-                    }
-                } catch (NoSuchFieldException e) {
-                    debugLog("No RenderPipelines field found for " + target + ": " + e.getMessage());
-                }
-            }
-            vanillaPipelines.put(target, pipeline);
+            return renderPipelines != null
+                    ? ReflectionUtils.tryFields(renderPipelines, target.modernPipelineFields()).get(null)
+                    : builtPipeline(target.factory());
+        } catch (ReflectiveOperationException e) {
+            debugLog("Vanilla pipeline lookup failed for " + target + ": " + e);
+            return null;
         }
-        return pipeline == NONE ? null : pipeline;
+    }
+
+    // 26.4+ has factories instead of fields, e.g. RenderPipelines.entity(new EntityParameters(SOLID, null)).
+    private static Object builtPipeline(TransformTarget.Factory factory) throws ReflectiveOperationException {
+        Method method = ReflectionUtils.findMethod(Class.forName(PIPELINE_FACTORIES_CLASS), factory.method, 1);
+        Constructor<?> parameters = method.getParameterTypes()[0].getConstructors()[0];
+        Object variant = parameters.getParameterTypes()[0].getField(factory.variant).get(null);
+        // Whatever follows the variant is optional (the OIT stage), so it stays null
+        Object[] args = Arrays.copyOf(new Object[]{variant}, parameters.getParameterCount());
+        return method.invoke(null, parameters.newInstance(args));
     }
 
     // The vertex format of a pipeline, or null if this version doesn't expose it under a name we know
@@ -141,17 +142,7 @@ public final class ModernShaderTransformBackend {
     private static Method irisGetPipeline() throws ReflectiveOperationException {
         Method method = irisGetPipeline;
         if (method == null) {
-            Class<?> irisPipelines = Class.forName(IRIS_PIPELINES_CLASS);
-            // The parameter types differ between versions (RenderPipeline moved packages on 26.3)
-            for (Method candidate : irisPipelines.getMethods()) {
-                if (candidate.getName().equals("getPipeline") && candidate.getParameterCount() == 2 && Modifier.isStatic(candidate.getModifiers())) {
-                    method = candidate;
-                    break;
-                }
-            }
-            if (method == null) {
-                throw new NoSuchMethodException(IRIS_PIPELINES_CLASS + ".getPipeline");
-            }
+            method = ReflectionUtils.findMethod(Class.forName(IRIS_PIPELINES_CLASS), "getPipeline", 2);
             irisGetPipeline = method = ReflectionUtils.accessible(method);
         }
         return method;

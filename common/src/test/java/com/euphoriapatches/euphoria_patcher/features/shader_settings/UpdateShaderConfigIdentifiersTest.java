@@ -54,6 +54,38 @@ class UpdateShaderConfigIdentifiersTest {
         assertEquals(LONG_AGO, Files.getLastModifiedTime(file), "the file must not be written when nothing changes");
     }
 
+    // ---- not importing outdated settings ----
+
+    @Test
+    void aNewerShaderWithoutSettingsMakesTheConfigOutdated() throws IOException {
+        Path config = Files.write(tempDir.resolve("ComplementaryReimagined_r5.3 + EuphoriaPatches_1.5.0.txt"),
+                Collections.singletonList("A=1"));
+        Path newer = Files.createDirectory(tempDir.resolve("ComplementaryReimagined_r5.4 + EuphoriaPatches_1.6.0"));
+        Files.createDirectory(tempDir.resolve("ComplementaryReimagined_r5.4 + EuphoriaPatches_1.7.0"));
+
+        assertTrue(outdated(config, "Reimagined", false, "1.7.0"));
+        assertFalse(outdated(config, "Unbound", true, "1.7.0"));
+        // The shader that was just patched has no settings yet, so it does not count
+        assertFalse(outdated(config, "Reimagined", false, "1.6.0"));
+
+        Files.createFile(newer.resolveSibling(newer.getFileName() + ".txt"));
+        assertFalse(outdated(config, "Reimagined", false, "1.7.0"));
+    }
+
+    @Test
+    void settingsOfTheOtherStyleAreNotBorrowedForAStyleOnDefaults() throws IOException {
+        Path unbound = Files.write(tempDir.resolve("ComplementaryUnbound_r5.4 + EuphoriaPatches_1.6.0.txt"),
+                Collections.singletonList("A=1"));
+        Files.createDirectory(tempDir.resolve("ComplementaryReimagined_r5.4 + EuphoriaPatches_1.6.0"));
+
+        assertTrue(outdated(unbound, "Reimagined", true, "1.7.0"));
+        assertFalse(outdated(unbound, "Unbound", true, "1.7.0"));
+    }
+
+    private static boolean outdated(Path config, String targetStyle, boolean perStyle, String currentVersion) {
+        return UpdateShaderConfig.hasNewerShaderWithoutSettings(config, targetStyle, perStyle, currentVersion);
+    }
+
     // ---- adding the markers ----
 
     @Test

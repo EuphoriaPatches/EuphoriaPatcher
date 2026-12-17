@@ -32,6 +32,7 @@ public class UpdateShaderConfig {
         Pattern.CASE_INSENSITIVE
     );
     private static final String TEMP_FILE_SUFFIX = ".ep-tmp";
+    private static final Pattern VERSION_IN_NAME_PATTERN = Pattern.compile("(?:EuphoriaPatches_|EP_)(\\d+(?:\\.\\d+)*)");
 
     private static void debugLog(String message) {
         EuphoriaLogger.debugLog("[UpdateShaderConfig] " + message);
@@ -91,10 +92,16 @@ public class UpdateShaderConfig {
         // created for the first style become the "newest config" picked for the second style.
         Map<String, Path> sourcesByStyle = new LinkedHashMap<>();
         for (String targetStyle : targetStyles) {
-            Path sourceConfig = findSourceConfigForStyle(perStyle ? targetStyle : null);
-            if (sourceConfig != null) {
-                sourcesByStyle.put(targetStyle, sourceConfig);
+            String styleFilter = perStyle ? targetStyle : null;
+            Path sourceConfig = findSourceConfigForStyle(styleFilter);
+            if (sourceConfig == null) {
+                continue;
             }
+            if (hasNewerShaderWithoutSettings(sourceConfig, targetStyle, perStyle, EuphoriaPatcher.PATCH_VERSION.substring(1))) {
+                debugLog("Not copying " + sourceConfig.getFileName() + " to " + targetStyle + ", it was last used with default settings");
+                continue;
+            }
+            sourcesByStyle.put(targetStyle, sourceConfig);
         }
 
         for (Map.Entry<String, Path> entry : sourcesByStyle.entrySet()) {
@@ -119,6 +126,57 @@ public class UpdateShaderConfig {
             debugLog("No " + style + "-specific config found, falling back to newest config of any style");
         }
         return openStreamAndFindConfig(null);
+    }
+
+    // Iris keeps no settings file for default settings, so importing an older one would bring back abandoned settings
+    static boolean hasNewerShaderWithoutSettings(Path sourceConfig, String targetStyle, boolean perStyle, String currentVersion) {
+        String configVersion = getPatchVersionOfConfig(sourceConfig);
+        boolean borrowed = !sourceConfig.getFileName().toString().contains(targetStyle);
+
+        try (DirectoryStream<Path> shaders = Files.newDirectoryStream(sourceConfig.getParent(),
+                path -> isOlderPatchWithoutSettings(path, currentVersion))) {
+            for (Path shader : shaders) {
+                String name = shader.getFileName().toString();
+                boolean isTargetStyle = name.contains(targetStyle);
+                if (perStyle && !isTargetStyle) {
+                    continue;
+                }
+                int comparedToConfig = VersionComparator.compareVersionsWithDev(getVersionFromName(name), configVersion);
+                if (comparedToConfig > 0 || (comparedToConfig == 0 && borrowed && isTargetStyle)) {
+                    debugLog("Shader without settings file outdates " + sourceConfig.getFileName() + ": " + name);
+                    return true;
+                }
+            }
+        } catch (IOException e) {
+            EuphoriaPatcher.log(2, 0, "Error reading shaderpacks directory: " + e.getMessage());
+        }
+        return false;
+    }
+
+    // Higher of the file name and file content version, "0" for a base shader config
+    private static String getPatchVersionOfConfig(Path config) {
+        String fromName = getVersionFromName(config.getFileName().toString());
+        // A file without a version identifier reads as 1.0.0, so the file name may know better
+        String embedded = getEuphoriaPatchesVersionFromFile(config);
+        if (embedded == null) {
+            return fromName != null ? fromName : "0";
+        }
+        String fromFile = embedded.substring(1); // Remove leading underscore
+        return fromName != null && VersionComparator.compareVersionsWithDev(fromName, fromFile) > 0 ? fromName : fromFile;
+    }
+
+    private static boolean isOlderPatchWithoutSettings(Path shader, String currentVersion) {
+        String name = shader.getFileName().toString();
+        String version = getVersionFromName(name);
+        return version != null
+                && (Files.isDirectory(shader) || name.endsWith(".zip"))
+                && VersionComparator.compareVersionsWithDev(version, currentVersion) < 0
+                && !Files.exists(shader.resolveSibling(name + ".txt"));
+    }
+
+    private static String getVersionFromName(String name) {
+        Matcher matcher = VERSION_IN_NAME_PATTERN.matcher(name);
+        return matcher.find() ? matcher.group(1) : null;
     }
 
     private static Path openStreamAndFindConfig(String styleFilter) {

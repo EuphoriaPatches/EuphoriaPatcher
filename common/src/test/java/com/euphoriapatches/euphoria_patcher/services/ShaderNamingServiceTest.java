@@ -54,6 +54,24 @@ class ShaderNamingServiceTest {
     }
 
     @Test
+    void undoRenameRestoresTheOriginalNameUntilTheRenameIsKept() throws IOException {
+        Path zip = zipFile("ComplementaryReimagined_r5.9.zip");
+        Path renamed = service.renameToCorrectShaderName(zip);
+        assertEquals("ComplementaryReimagined_r5.9.3.zip", renamed.getFileName().toString());
+
+        Path restored = service.undoRename(renamed);
+
+        assertEquals(zip, restored);
+        assertTrue(Files.exists(zip));
+        assertFalse(Files.exists(renamed));
+
+        Path renamedAgain = service.renameToCorrectShaderName(zip);
+        service.keepRename(renamedAgain);
+        assertEquals(renamedAgain, service.undoRename(renamedAgain));
+        assertTrue(Files.exists(renamedAgain));
+    }
+
+    @Test
     void aCorrectlyNamedZipStaysWhereItIs() throws IOException {
         Path zip = zipFile("ComplementaryReimagined_r5.9.3.zip");
 

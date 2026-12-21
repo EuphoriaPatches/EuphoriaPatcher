@@ -172,6 +172,7 @@ public class ShaderDetector {
                 }
 
                 for (Path directory : stream) {
+                    if (directory.getFileName().toString().startsWith(".shaderpatcher-")) continue;
                     Path myFilePath = directory.resolve(shaderMyFileLocation);
 
                     debugLog("Checking directory: " + directory.getFileName() + " for myFile.glsl");

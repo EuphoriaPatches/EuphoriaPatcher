@@ -11,11 +11,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Handles shader naming operations including renaming and creating alternative names
  */
 public class ShaderNamingService {
+    private final Map<Path, Path> renamedFrom = new ConcurrentHashMap<>();
     private final String brandName;
     @SuppressWarnings("unused")
     private final String patchName;
@@ -81,12 +84,32 @@ public class ShaderNamingService {
             // Rename the file/directory
             Path renamedPath = Files.move(path, targetPath);
             log(0, "Renamed shader from \"" + fileName + "\" to \"" + correctName + "\"");
+            renamedFrom.put(renamedPath, path);
 
             return renamedPath;
         } catch (IOException e) {
             log(2, "Failed to rename shader: " + e.getMessage());
             return path; // Return original path if renaming failed
         }
+    }
+
+    /** Gives a shader its name from before {@link #renameToCorrectShaderName} back. Returns the path it has now. */
+    public Path undoRename(Path path) {
+        Path original = path == null ? null : renamedFrom.remove(path);
+        if (original == null || Files.exists(original)) return path;
+        try {
+            Path restored = Files.move(path, original);
+            log(0, "Hash check did not pass, restored shader name \"" + original.getFileName() + "\"");
+            return restored;
+        } catch (IOException e) {
+            log(2, "Failed to restore shader name: " + e.getMessage());
+            return path;
+        }
+    }
+
+    /** The shader passed the hash check, so the new name stays. */
+    public void keepRename(Path path) {
+        renamedFrom.remove(path);
     }
 
     /**

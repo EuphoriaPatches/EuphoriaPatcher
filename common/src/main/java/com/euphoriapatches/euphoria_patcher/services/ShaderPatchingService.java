@@ -58,7 +58,7 @@ public class ShaderPatchingService {
             try {
                 ShaderPatcher.extract(info.baseFile, baseCopy);
             } catch (ShaderPatcherException e) {
-                return handleFailure(e, archiveName, originalFileName);
+                return handleFailure(e, info);
             }
             normalizeShaderStyleInCommon(baseCopy);
 
@@ -71,7 +71,7 @@ public class ShaderPatchingService {
                 } catch (BaseHashMismatchException e) {
                     UserInstallErrorMessages.handleDevVersion(archiveName, originalFileName);
                 } catch (ShaderPatcherException e) {
-                    return handleFailure(e, archiveName, originalFileName);
+                    return handleFailure(e, info);
                 }
                 return false;
             }
@@ -83,9 +83,11 @@ public class ShaderPatchingService {
             debugLog("Applying style settings...");
             applyStyleSettings(patchedFile, info.styleUnbound, info.styleReimagined);
             log(1, patchName + " was successfully installed. Enjoy! -SpacEagle17");
+            ShaderNamingService naming = namingService();
+            if (naming != null) naming.keepRename(info.baseFile);
             return true;
         } catch (ShaderPatcherException e) {
-            return handleFailure(e, null, info.baseFile != null ? info.baseFile.getFileName().toString() : null);
+            return handleFailure(e, info);
         } catch (IOException e) {
             debugLog("Error applying patch file: " + e.getMessage());
             log(3, "Error applying patch file: " + e.getMessage());
@@ -99,11 +101,13 @@ public class ShaderPatchingService {
     /**
      * Turns a failure reported by the library into the matching message for the user. Always returns false.
      */
-    private boolean handleFailure(ShaderPatcherException e, String archiveName, String originalFileName) {
+    private boolean handleFailure(ShaderPatcherException e, ShaderInfo info) {
         debugLog("Patching failed: " + e);
-        if (archiveName == null && originalFileName != null) {
-            archiveName = originalFileName.replace(".zip", "") + ".tar";
-        }
+        // the shader keeps a new name only when its hash passed
+        ShaderNamingService naming = namingService();
+        if (naming != null) info.baseFile = naming.undoRename(info.baseFile);
+        String originalFileName = info.baseFile != null ? info.baseFile.getFileName().toString() : null;
+        String archiveName = originalFileName != null ? originalFileName.replace(".zip", "") + ".tar" : null;
 
         if (e instanceof BaseSizeMismatchException || e instanceof InvalidPackException) {
             // An unreadable archive is handled like a wrong one: the user needs to supply the correct shader
@@ -127,6 +131,11 @@ public class ShaderPatchingService {
             log(3, EuphoriaLogger.getStackTrace(e));
         }
         return false;
+    }
+
+    private static ShaderNamingService namingService() {
+        EuphoriaPatcher instance = EuphoriaPatcher.getInstance();
+        return instance != null ? instance.getNamingService() : null;
     }
 
     private static ShaderVersionComparator getVersionComparator() {

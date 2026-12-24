@@ -5,7 +5,6 @@ import com.euphoriapatches.euphoria_patcher.util.Dimensions;
 import com.euphoriapatches.euphoria_patcher.util.ReflectionUtils;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import com.euphoriapatches.euphoria_patcher.util.mod.ModLoaderSpecifics;
-import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.MinecraftClient;
@@ -56,19 +55,6 @@ public class FabricModLoaderSpecifics extends ModLoaderSpecifics {
     @Override
     public Path getConfigDirectory() {
         return configDirectory;
-    }
-
-    @Override
-    public boolean serverCheck() {
-        try {
-            if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
-                System.err.println("[EuphoriaPatcher] Server Detected! The Euphoria Patcher Mod disables itself gracefully on a server. Disabling...");
-                return true;
-            }
-        } catch (Throwable t) {
-            // Any error, assume not a server
-        }
-        return false;
     }
 
     @Override

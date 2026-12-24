@@ -67,6 +67,7 @@ neoForge {
         // Automatically registers your mod's main sourceSet
         "${project.mod_id}" {
             sourceSet sourceSets.main
+            sourceSet project(":common").sourceSets.main
         }
     }
 }

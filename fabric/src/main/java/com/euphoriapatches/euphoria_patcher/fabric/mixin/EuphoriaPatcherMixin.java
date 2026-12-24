@@ -15,7 +15,6 @@ public class EuphoriaPatcherMixin {
         FabricModLoaderSpecifics fabricSpecifics = new FabricModLoaderSpecifics();
         ModLoaderSpecifics.setInstance(fabricSpecifics);
 
-        if(ModLoaderSpecifics.serverCheckStatic()) return;
         new EuphoriaPatcher();
     }
 }

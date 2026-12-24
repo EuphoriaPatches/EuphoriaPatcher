@@ -90,11 +90,6 @@ public final class TestEnvironment {
         }
 
         @Override
-        public boolean serverCheck() {
-            return false;
-        }
-
-        @Override
         public String getCurrentDimension() {
             return null;
         }

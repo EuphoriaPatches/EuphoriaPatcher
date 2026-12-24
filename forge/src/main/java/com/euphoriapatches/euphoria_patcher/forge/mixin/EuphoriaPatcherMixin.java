@@ -15,7 +15,6 @@ public class EuphoriaPatcherMixin {
         ForgeModLoaderSpecifics forgeSpecifics = new ForgeModLoaderSpecifics();
         ModLoaderSpecifics.setInstance(forgeSpecifics);
 
-        if(ModLoaderSpecifics.serverCheckStatic()) return;
         new EuphoriaPatcher();
     }
 }

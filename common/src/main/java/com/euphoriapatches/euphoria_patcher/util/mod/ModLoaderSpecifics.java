@@ -61,12 +61,6 @@ public abstract class ModLoaderSpecifics {
     public abstract Path getConfigDirectory();
 
     /**
-     * Check if the mod is running on a server (and should be disabled).
-     * @return true if running on server, false otherwise
-     */
-    public abstract boolean serverCheck();
-
-    /**
      * Get the current dimension the player is in.
      * @return dimension string: "overworld", "nether", "end", or "or sanitized dimension ID"
      */
@@ -203,14 +197,6 @@ public abstract class ModLoaderSpecifics {
      */
     public static Path configDirectory() {
         return getInstance().getConfigDirectory();
-    }
-
-    /**
-     * Check if the mod is running on a server (and should be disabled).
-     * @return true if running on server, false otherwise
-     */
-    public static boolean serverCheckStatic() {
-        return getInstance().serverCheck();
     }
 
     /**

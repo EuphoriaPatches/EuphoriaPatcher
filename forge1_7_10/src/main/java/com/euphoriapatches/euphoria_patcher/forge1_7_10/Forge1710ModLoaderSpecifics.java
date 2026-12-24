@@ -34,11 +34,6 @@ public class Forge1710ModLoaderSpecifics extends ModLoaderSpecifics {
     }
 
     @Override
-    public boolean serverCheck() {
-        return false;
-    }
-
-    @Override
     public String getCurrentDimension() {
         return "overworld";
     }

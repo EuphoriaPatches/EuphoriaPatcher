@@ -1,6 +1,6 @@
 package com.euphoriapatches.euphoria_patcher.services;
 
-import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.util.UserPersistentData;
 import com.euphoriapatches.euphoria_patcher.util.shader.ShaderPropertyReader;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
@@ -158,10 +158,15 @@ public class ShaderNamingService {
             if (isAlreadyInstalled) {
                 if (Files.exists(targetPath)) {
                     try {
+                        // deleted here: the user did not delete it, so build it again
+                        if (shaderDetector.deleteIfIncomplete(targetPath)) {
+                            createShaderCopy(patchedShaderPath, finalName);
+                            continue;
+                        }
                         boolean isCorrupted = !shaderDetector.hasEuphoriaFile(targetPath);
                         if (isCorrupted) {
                             debugLog("Found corrupted alternative shader \"" + finalName + "\", regenerating...");
-                            ArchiveOperations.deleteRecursively(targetPath); // Delete the corrupted version
+                            FileOperations.deleteRecursively(targetPath); // Delete the corrupted version
                             createShaderCopy(patchedShaderPath, finalName); // Create a new copy - patchedShaderPath should be safe since EP is installed
                         } else {
                             UserPersistentData.rememberAlternativeShaderNames(finalName);
@@ -202,6 +207,8 @@ public class ShaderNamingService {
             // Create the new path with the alternative name
             Path targetPath = shaderpacks.resolve(newName);
 
+            shaderDetector.deleteIfIncomplete(targetPath);
+
             // Check if it already exists
             if (Files.exists(targetPath)) {
                 // Check if it's an outdated version by examining myFile.glsl
@@ -222,7 +229,7 @@ public class ShaderNamingService {
                         if (VersionComparator.isNewerVersion(expectedVersion, fileVersion)) {
                             debugLog("Found outdated alternative shader \"" + newName + "\" (version " + fileVersion + "), updating to " + expectedVersion);
                             // Delete outdated version
-                            ArchiveOperations.deleteRecursively(targetPath);
+                            FileOperations.deleteRecursively(targetPath);
                         } else {
                             // Version is current, skip creation
                             debugLog("Skipping creation of alternative shader name \"" + newName + "\" as it already exists with current version.");
@@ -231,12 +238,12 @@ public class ShaderNamingService {
                     } else {
                         // Not a Euphoria Patches file or can't determine version
                         debugLog("Found existing shader with name \"" + newName + "\" but couldn't verify version, replacing it.");
-                        ArchiveOperations.deleteRecursively(targetPath);
+                        FileOperations.deleteRecursively(targetPath);
                     }
                 } else {
                     // myFile.glsl doesn't exist, assume not a Euphoria shader or corrupted
                     debugLog("Found existing shader with name \"" + newName + "\" but it doesn't appear to be a valid Euphoria shader, replacing it.");
-                    ArchiveOperations.deleteRecursively(targetPath);
+                    FileOperations.deleteRecursively(targetPath);
                 }
             }
 

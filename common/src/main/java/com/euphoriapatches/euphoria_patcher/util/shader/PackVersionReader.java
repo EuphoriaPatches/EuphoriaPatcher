@@ -49,7 +49,15 @@ public final class PackVersionReader {
             return cached.orElse(null);
         }
 
-        // Not in cache, perform the read
+        String version = readVersionUncached(shaderPath);
+
+        // Cache the result (including null)
+        versionCache.put(shaderPath, Optional.ofNullable(version));
+        return version;
+    }
+
+    /** Like {@link #readVersion(Path)} without the cache, for folders that may get replaced afterwards. */
+    public static String readVersionUncached(Path shaderPath) {
         String version = null;
         Path packJsonPath;
 
@@ -77,8 +85,6 @@ public final class PackVersionReader {
             debugLog("Error reading version from pack.json: " + e.getMessage());
         }
 
-        // Cache the result (including null)
-        versionCache.put(shaderPath, Optional.ofNullable(version));
         return version;
     }
 

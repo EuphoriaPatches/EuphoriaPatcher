@@ -1,5 +1,6 @@
 package com.euphoriapatches.euphoria_patcher.services;
 
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.io.JsonUtilReader;
 import com.euphoriapatches.euphoria_patcher.util.UserPersistentData;
@@ -7,14 +8,17 @@ import com.euphoriapatches.euphoria_patcher.util.shader.PackVersionReader;
 import com.euphoriapatches.euphoria_patcher.util.shader.ShaderPropertyReader;
 import com.euphoriapatches.euphoria_patcher.util.VersionComparator;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
+import com.euphoriapatches.shaderpatcher.exception.ShaderPatcherException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -45,6 +49,7 @@ public class ShaderDetector {
     private static final Pattern numberedDevPattern = Pattern.compile("Comp.*EuphoriaPatches_(\\d+\\.\\d+\\.\\d+)-dev\\d+\\.zip");
     private static final Pattern earlyDevPattern = Pattern.compile("EuphoriaPatches_earlyDev_(\\d{4}-\\d{2}-\\d{2})\\.zip");
     private static boolean hasAnyDevVersion = false;
+    static final String COMPLETE_MARKER = ".ep_complete";
 
     public ShaderDetector(String brandName, String patchName, String version, String patchVersion,
                          String commonLocation, String shaderMyFileLocation, Path shaderpacks) {
@@ -202,10 +207,11 @@ public class ShaderDetector {
 
                         if (comparison >= 0) {
                             String dirName = directory.getFileName().toString();
-                            if (dirName.equals(("Euphoria-Patches")) || dirName.matches("dev\\d+") || dirName.contains("earlyDev")) {
+                            if (isDevFolder(dirName)) {
                                 debugLog("Skipping dev Euphoria-Patches versions");
                                 continue;
                             }
+                            if (deleteIfIncomplete(directory)) continue;
                             if (comparison == 0) debugLog("Exact version match found");
                             else debugLog("File version is newer than expected version");
                             debugLog("Version match found - this is a correct Euphoria Patches installation");
@@ -423,6 +429,75 @@ public class ShaderDetector {
         }
     }
 
+    private static boolean isDevFolder(String dirName) {
+        return dirName.equals("Euphoria-Patches") || dirName.matches("dev\\d+") || dirName.contains("earlyDev");
+    }
+
+    // a marked folder was complete once, so whatever is missing now was removed by the user
+    public boolean deleteIfIncomplete(Path dir) {
+        if (!Files.isDirectory(dir) || isDevFolder(dir.getFileName().toString())) return false;
+
+        if (!patchVersion.replace("_", "").equals(PackVersionReader.readVersionUncached(dir))) return false;
+
+        if (markerContent().equals(FileOperations.readFileAsString(dir.resolve(COMPLETE_MARKER)))) return false;
+
+        List<String> expected = expectedFiles();
+        if (expected.isEmpty()) return false;
+        String missing = findMissingFile(dir, expected);
+        if (missing == null) {
+            markComplete(dir);
+            return false;
+        }
+
+        try {
+            FileOperations.deleteRecursively(dir);
+            // otherwise a deleted alternative name counts as deleted by the user
+            Set<String> knownNames = UserPersistentData.getKnownAlternativeShaderNames();
+            if (knownNames.remove(dir.getFileName().toString())) UserPersistentData.pruneAlternativeShaderNames(knownNames);
+            logIncomplete(dir, missing, 0, "Deleted it to build it again.");
+            return true;
+        } catch (IOException e) {
+            logIncomplete(dir, missing, 8, "It could not be deleted: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public void markComplete(Path dir) {
+        try {
+            Files.write(dir.resolve(COMPLETE_MARKER), markerContent().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            debugLog("Could not mark " + dir.getFileName() + " as complete: " + e.getMessage());
+        }
+    }
+
+    // The install hash makes a marker that a modpack shipped along worthless
+    private String markerContent() {
+        return patchVersion.replace("_", "") + "\n" + UserPersistentData.installHash();
+    }
+
+    private void logIncomplete(Path dir, String missingFile, int timer, String outcome) {
+        log(2, timer, "The shader \"" + dir.getFileName() + "\" is incomplete (missing " + missingFile + "). " + outcome);
+    }
+
+    private List<String> expectedFiles() {
+        try {
+            return PatchLibrary.get().getMetadata().getFiles().stream()
+                    // packs may leave out readmes and licenses
+                    .filter(file -> file.startsWith("shaders/"))
+                    .collect(Collectors.toList());
+        } catch (ShaderPatcherException e) {
+            debugLog("Bundled patch is unusable, not checking for missing files: " + e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    static String findMissingFile(Path dir, List<String> expected) {
+        for (String file : expected) {
+            if (!Files.exists(dir.resolve(file))) return file;
+        }
+        return null;
+    }
+
     /**
      * Verify Euphoria installation
      */
@@ -430,6 +505,8 @@ public class ShaderDetector {
         if (info.isAlreadyInstalled || potentialInstallPath == null) {
             return;
         }
+
+        if (deleteIfIncomplete(potentialInstallPath)) return;
 
         try {
             boolean containsEuphoria = hasEuphoriaFile(potentialInstallPath);
@@ -440,14 +517,14 @@ public class ShaderDetector {
                 log(0, patchName + patchVersion + " is already installed.");
             } else {
                 log(0, "Found incomplete installation. Cleaning up " + potentialInstallPath.getFileName());
-                ArchiveOperations.deleteRecursively(potentialInstallPath);
+                FileOperations.deleteRecursively(potentialInstallPath);
                 info.isAlreadyInstalled = false;
             }
 
         } catch (IOException e) {
             log(3, "Error checking installation status. Cleaning up: " + e.getMessage());
             try {
-                ArchiveOperations.deleteRecursively(potentialInstallPath);
+                FileOperations.deleteRecursively(potentialInstallPath);
             } catch (IOException ex) {
                 log(3, "Error deleting directory: " + ex.getMessage());
             }

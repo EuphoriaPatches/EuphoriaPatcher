@@ -508,6 +508,15 @@ public class UserPersistentData {
         return false; // Version is correct
     }
 
+    /** Identifies this user and instance, null if it can't be calculated. */
+    public static String installHash() {
+        // The default path, not the live one: profiles sharing a config dir (Dawn) can redirect shaderpacks to
+        // different folders, which would reset the data file on every switch. Still unique per user and instance.
+        String shadersDir = ModLoaderSpecifics.defaultShaderpacks().toString();
+        debugLog("Current shaderpacks directory: " + shadersDir);
+        return HashUtils.calculateSHA256(shadersDir);
+    }
+
     /**
      * Validates that the stored shaderpacks directory hash matches the current one.
      * If the hash differs, deletes the data file to prevent cross-user data usage.
@@ -517,12 +526,7 @@ public class UserPersistentData {
         debugLog("Validating shaderpacks directory hash");
         setDataFileWritable();
 
-        // The default path, not the live one: profiles sharing a config dir (Dawn) can redirect shaderpacks to
-        // different folders, which would reset the data file on every switch. Still unique per user and instance.
-        String currentShadersDir = ModLoaderSpecifics.defaultShaderpacks().toString();
-        debugLog("Current shaderpacks directory: " + currentShadersDir);
-
-        String currentShaderHash = HashUtils.calculateSHA256(currentShadersDir);
+        String currentShaderHash = installHash();
         if (currentShaderHash == null) {
             debugLog("Failed to calculate hash for current shaderpacks directory");
             return;

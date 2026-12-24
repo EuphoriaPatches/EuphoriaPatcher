@@ -1,9 +1,9 @@
 package com.euphoriapatches.euphoria_patcher.monitoring;
 
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.EuphoriaPatcher;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import com.euphoriapatches.euphoria_patcher.services.ShaderDetector;
-import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.util.shader.ShaderPropertyReader;
 
 import java.nio.file.Path;
@@ -71,7 +71,7 @@ public class ShaderpacksWatcherUtils {
 
             // Not a dev version, proceed with normal patching
             // Create temporary directory
-            Path temp = ArchiveOperations.createTempDirectory();
+            Path temp = FileOperations.createTempDirectory();
             if (temp == null) return false;
 
             // Determine style from filename or common.glsl

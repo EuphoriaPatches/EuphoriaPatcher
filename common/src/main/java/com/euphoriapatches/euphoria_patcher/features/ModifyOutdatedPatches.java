@@ -1,7 +1,7 @@
 package com.euphoriapatches.euphoria_patcher.features;
 
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.EuphoriaPatcher;
-import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 
 import java.io.IOException;
@@ -64,7 +64,7 @@ public class ModifyOutdatedPatches {
                 try {
                     if (isOutdatedPatch(path, false)) {
                         debugLog("Found outdated pack to delete: " + path.getFileName());
-                        ArchiveOperations.deleteRecursively(path);
+                        FileOperations.deleteRecursively(path);
                         EuphoriaPatcher.log(0, "Successfully deleted outdated " + path.getFileName() + " shaderpack file!");
                         deletedCount.getAndIncrement();
                     }

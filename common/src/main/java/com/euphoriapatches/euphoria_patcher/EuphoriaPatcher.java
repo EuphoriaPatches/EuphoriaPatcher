@@ -1,5 +1,6 @@
 package com.euphoriapatches.euphoria_patcher;
 
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.config.Config;
 import com.euphoriapatches.euphoria_patcher.config.ConfigHandler;
 import com.euphoriapatches.euphoria_patcher.features.*;
@@ -8,7 +9,6 @@ import com.euphoriapatches.euphoria_patcher.features.shader_settings.UpdateShade
 import com.euphoriapatches.euphoria_patcher.features.shader_settings.UpdateShaderLoaderConfig;
 import com.euphoriapatches.euphoria_patcher.integration.ShaderLoader;
 import com.euphoriapatches.euphoria_patcher.integration.iris.IrisReloadManager;
-import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.io.JsonUtilReader;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import com.euphoriapatches.euphoria_patcher.monitoring.PotatoFileMonitor;
@@ -115,7 +115,7 @@ public class EuphoriaPatcher {
         }
 
         // Create temporary directory
-        Path temp = ArchiveOperations.createTempDirectory();
+        Path temp = FileOperations.createTempDirectory();
         if (temp == null || shaderInfo.baseFile == null) return;
 
         completeShaderPatching(shaderInfo, temp);

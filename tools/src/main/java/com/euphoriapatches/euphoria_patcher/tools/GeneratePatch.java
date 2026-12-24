@@ -442,7 +442,7 @@ public class GeneratePatch {
      * zips and the helper scripts and templates for developers at any depth
      */
     private static boolean isDevOnlyFile(String name) {
-        if (name.equals(".github") || name.equals(".vscode")) { // ".git" is always left out by the library
+        if (name.equals(".github") || name.equals(".vscode") || name.endsWith("__pycache__")) { // ".git" is always left out by the library
             return true;
         }
         String fileName = name.substring(name.lastIndexOf('/') + 1);

@@ -1,5 +1,6 @@
 package com.euphoriapatches.euphoria_patcher.util.shader;
 
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import org.apache.commons.io.FileUtils;
@@ -42,7 +43,7 @@ public class ShaderPropertyReader {
 
         try {
             // Create temp directory
-            tempDir = ArchiveOperations.createTempDirectory();
+            tempDir = FileOperations.createTempDirectory();
             if (tempDir == null) {
                 debugLog("Could not create temp directory, returning default style");
                 styleCache.put(cacheKey, detectedStyle);
@@ -83,7 +84,7 @@ public class ShaderPropertyReader {
         } catch (IOException e) {
             debugLog("Error reading common.glsl: " + e.getMessage());
         } finally {
-            ArchiveOperations.deleteTempDirectory(tempDir);
+            FileOperations.deleteTempDirectory(tempDir);
         }
 
         debugLog("Caching and returning " + detectedStyle + " style");

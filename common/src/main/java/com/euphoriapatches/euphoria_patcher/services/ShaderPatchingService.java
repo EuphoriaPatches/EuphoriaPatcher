@@ -1,8 +1,8 @@
 package com.euphoriapatches.euphoria_patcher.services;
 
+import com.euphoriapatches.euphoria_patcher.io.FileOperations;
 import com.euphoriapatches.euphoria_patcher.EuphoriaPatcher;
 import com.euphoriapatches.euphoria_patcher.services.ShaderDetector.ShaderInfo;
-import com.euphoriapatches.euphoria_patcher.io.ArchiveOperations;
 import com.euphoriapatches.euphoria_patcher.logging.EuphoriaLogger;
 import com.euphoriapatches.euphoria_patcher.util.UserInstallErrorMessages;
 import com.euphoriapatches.euphoria_patcher.util.shader.ShaderVersionComparator;
@@ -80,6 +80,9 @@ public class ShaderPatchingService {
             Path patchedFile = result.getOutputDir();
             debugLog("Patched shader written to: " + patchedFile);
 
+            // before the style settings, so a copy made for the other style is marked too
+            EuphoriaPatcher instance = EuphoriaPatcher.getInstance();
+            if (instance != null) instance.getShaderDetector().markComplete(patchedFile);
             debugLog("Applying style settings...");
             applyStyleSettings(patchedFile, info.styleUnbound, info.styleReimagined);
             log(1, patchName + " was successfully installed. Enjoy! -SpacEagle17");
@@ -94,7 +97,7 @@ public class ShaderPatchingService {
             log(3, EuphoriaLogger.getStackTrace(e));
             return false;
         } finally {
-            ArchiveOperations.deleteTempDirectory(temp);
+            FileOperations.deleteTempDirectory(temp);
         }
     }
 

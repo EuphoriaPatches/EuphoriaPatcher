@@ -2,7 +2,7 @@
   {
     "modid": "euphoria_patcher",
     "name": "EuphoriaPatcher",
-    "description": "A mod that applies the Euphoria Patches add-on to Complementary Shaders.\nEnable and Change Euphoria Patches Settings in the shaderpack settings menu\nReport issues on discord!",
+    "description": "A mod that applies the Euphoria Patches add-on to Complementary Shaders.\\nEnable and Change Euphoria Patches Settings in the shaderpack settings menu\\nReport issues on discord!",
     "version": "${version}",
     "mcversion": "1.8-1.12.2",
     "url": "https://euphoriapatches.com",

@@ -1,0 +1,23 @@
+{
+  "euphoria_patcher.button.support": "EP 지원하기",
+  "euphoria_patcher.button.update": "EP 업데이트!",
+  "euphoria_patcher.tooltip.support": "Euphoria Patches! 지원하기!",
+  "euphoria_patcher.tooltip.update": "Euphoria Patches를 업데이트 하세요!",
+  "euphoria_patcher.tooltip.remove": "지원 버튼 제거?",
+  "euphoria_patcher.tooltip.remove.hint": "(쉬프트 클릭으로 제거)",
+  "euphoria_patcher.donation.line1": "안녕하세요!",
+  "euphoria_patcher.donation.line2": "즐기시고 계신 것 같아 보기 좋네요 %s!",
+  "euphoria_patcher.donation.line2.highlight": "Euphoria Patches",
+  "euphoria_patcher.donation.line3": "새로운 설정, 효과, 기능을 추가하는 데에는 %s 의 노력이 듭니다.",
+  "euphoria_patcher.donation.line3.highlight": "셀 수 없을 정도의 시간",
+  "euphoria_patcher.donation.line4": "월드에 추가되는 이 톤이 마음에 드신다면 %s를 고려해 주세요.",
+  "euphoria_patcher.donation.line4.highlight": "프로젝트 지원하기",
+  "euphoria_patcher.donation.line5": "Euphoria Patches를 사용해주셔서 감사합니다 <3",
+  "euphoria_patcher.donation.button": "프로젝트 지원하기",
+  "euphoria_patcher.shader_error.failed": "셰이더팩을 컴파일하지 못했습니다! 셰이더 개발자에게 이 오류를 제보해 주세요. %s",
+  "euphoria_patcher.shader_error.copy": "정보 복사",
+  "euphoria_patcher.shader_error.report": "%s: 여기로 셰이더 개발자에게 제보하기",
+  "euphoria_patcher.shader_error.report.link": "디스코드로 제보하기",
+  "fml.menu.mods.info.description.euphoria_patcher": "Complementary Shaders에 Euphoria Patches 애드온을 적용하는 모드입니다.\n셰이더팩 설정 메뉴에서 Euphoria Patches 설정을 켜고 변경할 수 있습니다.\n문제가 있으면 Discord로 제보해 주세요!",
+  "modmenu.descriptionTranslation.euphoria_patcher": "Complementary Shaders에 Euphoria Patches 애드온을 적용하는 모드입니다.\n셰이더팩 설정 메뉴에서 Euphoria Patches 설정을 켜고 변경할 수 있습니다.\n문제가 있으면 Discord로 제보해 주세요!"
+}
